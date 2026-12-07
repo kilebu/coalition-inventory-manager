@@ -1,8 +1,13 @@
-<?php session_start(); ?>
+<?php session_start(); 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head >
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <title>Inventory Manager</title>
     <link rel="stylesheet" href="assets/bootstrap.min.css"><link rel="stylesheet" href="assets/style.css">
 </head>
@@ -22,7 +27,10 @@
             <p class="muted">
                 Enter the prodct details below. All fields are required.
             </p>
-            <form action="submit" class="product-form">
+
+            <div id="message" role="alert" hidden></div>
+
+            <form action="submit" id="product-form" class="product-form">
                 <div class="row">
                     <div class="col-md-5 form-group">
                         <label for="name">Product Name</label>
@@ -68,7 +76,7 @@
                         <th scope="col" class="numeric">Quantity in stock</th>
                         <th scope="col" class="numeric">Price per item</th>
                         <th scope="col">Datetime submitted</th>
-                        <th scope="col" class="numeric">Total value</th>
+                        <th scope="col" class="numeric">Total value number</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
